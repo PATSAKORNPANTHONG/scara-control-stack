@@ -1,0 +1,89 @@
+{
+  "language": "en",
+  "requested_logical_size": [
+    1366,
+    768
+  ],
+  "captured_physical_size": [
+    1366,
+    768
+  ],
+  "device_pixel_ratio": 1.0,
+  "window_logical_size": [
+    1366,
+    768
+  ],
+  "screen_logical_geometry": [
+    800,
+    800
+  ],
+  "scale_mode": "offscreen; requested logical available geometry injected for app startup; QT_SCALE_FACTOR configured by caller",
+  "application_available_geometry_simulated": [
+    1366,
+    768
+  ],
+  "application_compact_display_from_requested_geometry": false,
+  "application_initial_window_size_from_requested_geometry": [
+    1256,
+    691
+  ],
+  "connection_state": {
+    "monitor_requested": false,
+    "legacy_telemetry_requested": false,
+    "monitor_connected": false,
+    "direct_connected": false,
+    "simulation_mode": "simulation"
+  },
+  "active_tab": "Program",
+  "requested_page": "program",
+  "execution_mode": "codesys",
+  "program_instruction_rows": 12,
+  "digital_io_rows": 16,
+  "visible_rows": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "visible_row_count": 12,
+  "row_visibility_requirement_applies": false,
+  "all_requested_rows_visible": true,
+  "messages_collapsed": true,
+  "stop_text": "STOP ALL",
+  "stop_accessible_name": "STOP ALL",
+  "stop_visible": true,
+  "stop_inside_controller_bar": true,
+  "stop_inside_main_window": true,
+  "stop_rect_in_window": [
+    1254,
+    96,
+    104,
+    36
+  ],
+  "project_dock_width": 200,
+  "project_dock_rect_in_window": [
+    0,
+    139,
+    200,
+    596
+  ],
+  "properties_dock_visible": true,
+  "properties_dock_width": 276,
+  "horizontal_scroll_maximum": 0,
+  "vertical_scroll_maximum": 0,
+  "digital_io_header_width": 720,
+  "digital_io_viewport_width": 84,
+  "digital_io_header_fits": false,
+  "nested_scroll_ancestors": [],
+  "thai_label_height_failures": [],
+  "screenshot": "D:\\Senoir_Project\\Firmware\\Firmware_PSOCE84_FreeRTOS\\tools\\scara_studio\\docs\\scara_visual_programming\\implementation\\evidence\\industrial_ui_program_en_1366x768_100.png",
+  "isolated_preferences": true
+}

@@ -1,0 +1,3 @@
+# Direct dependency ranges. Resolve and commit exact transitive pins in
+# requirements-lock.txt after PySide6 wheels are available in the build environment.
+-e .[dev]

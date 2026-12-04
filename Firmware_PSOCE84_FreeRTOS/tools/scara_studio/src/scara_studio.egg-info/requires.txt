@@ -1,0 +1,10 @@
+asyncua==1.1.8
+PySide6<7,>=6.8
+pyqtgraph<1,>=0.13.7
+numpy<3,>=1.26
+jsonschema<5,>=4.20
+
+[dev]
+pytest<9,>=8
+pytest-qt<5,>=4.4
+ruff<1,>=0.8

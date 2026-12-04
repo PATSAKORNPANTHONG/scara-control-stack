@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "program_kind": "sfc",
+  "chart_id": "direct-di-commissioning-test",
+  "name": "Direct DI test: DI1 Next, DI2 sensor (no Move / DO)",
+  "revision": 1,
+  "execution_owner": "studio_hosted",
+  "initial_step_id": "wait-next",
+  "points": [],
+  "tools": [],
+  "steps": [
+    {"id": "wait-next", "name": "Wait DI1 Next: release then press", "entry_actions": [], "step_timeout_ms": 60000},
+    {"id": "wait-sensor", "name": "Wait DI2 sensor ON", "entry_actions": [], "step_timeout_ms": 60000},
+    {"id": "complete", "name": "DI test complete", "entry_actions": [], "step_timeout_ms": 1000}
+  ],
+  "transitions": [
+    {"id": "next-pressed", "from": "wait-next", "to": "wait-sensor", "guard": {"kind": "rising", "channel": 1}, "stable_ms": 50, "wait_timeout_ms": 60000, "priority": 0},
+    {"id": "sensor-on", "from": "wait-sensor", "to": "complete", "guard": {"kind": "level", "channel": 2, "expected": true}, "stable_ms": 50, "wait_timeout_ms": 60000, "priority": 0}
+  ]
+}

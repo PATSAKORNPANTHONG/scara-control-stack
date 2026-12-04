@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "program_kind": "sfc",
+  "chart_id": "pickPlaceDemo",
+  "name": "SFC Pick and Place Example",
+  "revision": 1,
+  "execution_owner": "studio_hosted",
+  "initial_step_id": "waitStart",
+  "points": [
+    {
+      "id": "pickupCounts",
+      "name": "Illustrative pickup counts",
+      "encoder_counts": [12000, 8000, 0],
+      "provenance": {"source": "simulation", "calibration_fingerprint": null}
+    },
+    {
+      "id": "placeCounts",
+      "name": "Illustrative place counts",
+      "encoder_counts": [15000, 10000, 0],
+      "provenance": {"source": "simulation", "calibration_fingerprint": null}
+    }
+  ],
+  "tools": [],
+  "steps": [
+    {"id": "waitStart", "name": "Wait for start", "entry_actions": [], "step_timeout_ms": 600000},
+    {
+      "id": "movePickup",
+      "name": "Move to pickup",
+      "entry_actions": [
+        {"id": "pickupMove", "type": "move_xy_counts", "point_id": "pickupCounts", "speed_rpm": 250, "acceleration": 80, "timeout_ms": 60000},
+        {"id": "pickupZ", "type": "move_z_counts", "point_id": "pickupCounts", "speed_rpm": 150, "acceleration": 50, "timeout_ms": 60000}
+      ],
+      "step_timeout_ms": 120000
+    },
+    {
+      "id": "grip",
+      "name": "Request grip",
+      "entry_actions": [{"id": "vacuumOn", "type": "set_do", "channel": 3, "value": true, "timeout_ms": 2000}],
+      "step_timeout_ms": 15000
+    },
+    {
+      "id": "movePlace",
+      "name": "Move to place",
+      "entry_actions": [
+        {"id": "placeMove", "type": "move_xy_counts", "point_id": "placeCounts", "speed_rpm": 250, "acceleration": 80, "timeout_ms": 60000},
+        {"id": "placeZ", "type": "move_z_counts", "point_id": "placeCounts", "speed_rpm": 150, "acceleration": 50, "timeout_ms": 60000}
+      ],
+      "step_timeout_ms": 120000
+    },
+    {
+      "id": "release",
+      "name": "Request release",
+      "entry_actions": [{"id": "vacuumOff", "type": "set_do", "channel": 3, "value": false, "timeout_ms": 2000}],
+      "step_timeout_ms": 15000
+    },
+    {"id": "complete", "name": "Complete", "entry_actions": [], "step_timeout_ms": 600000}
+  ],
+  "transitions": [
+    {"id": "startEdge", "from": "waitStart", "to": "movePickup", "guard": {"kind": "rising", "channel": 1}, "stable_ms": 30, "wait_timeout_ms": 600000, "priority": 0},
+    {"id": "pickupDone", "from": "movePickup", "to": "grip", "guard": {"kind": "always"}, "stable_ms": 0, "wait_timeout_ms": 120000, "priority": 0},
+    {"id": "vacuumConfirmed", "from": "grip", "to": "movePlace", "guard": {"op": "and", "terms": [{"kind": "level", "channel": 2, "expected": true}, {"kind": "timer", "duration_ms": 50}]}, "stable_ms": 50, "wait_timeout_ms": 10000, "priority": 0},
+    {"id": "placeDone", "from": "movePlace", "to": "release", "guard": {"kind": "always"}, "stable_ms": 0, "wait_timeout_ms": 120000, "priority": 0},
+    {"id": "releaseConfirmed", "from": "release", "to": "complete", "guard": {"kind": "level", "channel": 2, "expected": false}, "stable_ms": 50, "wait_timeout_ms": 10000, "priority": 0}
+  ]
+}

@@ -1,0 +1,2 @@
+[console_scripts]
+scara-studio = scara_studio.app:main

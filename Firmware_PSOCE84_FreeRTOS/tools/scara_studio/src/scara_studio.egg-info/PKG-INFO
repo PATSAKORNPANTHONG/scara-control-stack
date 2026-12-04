@@ -1,0 +1,6 @@
+Metadata-Version: 2.1
+Name: scara-studio
+Version: 0.1.107
+Summary: Visual programming and simulation frontend for the CODESYS SCARA controller
+Requires-Python: <3.13,>=3.11
+Provides-Extra: dev

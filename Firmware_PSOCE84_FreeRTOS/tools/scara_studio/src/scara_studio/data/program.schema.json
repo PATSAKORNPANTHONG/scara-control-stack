@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:scara-studio:program:1",
+  "title": "SCARA Studio Program Document v1",
+  "description": "Runtime copy of docs/scara_visual_programming/program.schema.json; parity is checked in tests.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "document_id", "name", "revision", "simulation_only", "machine_binding", "points", "tools", "blocks"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "document_id": {"$ref": "#/$defs/id"},
+    "name": {"type": "string", "minLength": 1, "maxLength": 100},
+    "description": {"type": "string", "maxLength": 4000},
+    "revision": {"type": "integer", "minimum": 1, "maximum": 4294967295},
+    "simulation_only": {"type": "boolean"},
+    "execution_mode": {"enum": ["codesys", "direct_psoc"]},
+    "codesys_execution": {"const": "encoder_counts", "description": "Explicit OPC UA count execution; absent means the legacy Cartesian PLC program path."},
+    "do_names": {
+      "type": "object",
+      "propertyNames": {"pattern": "^(?:[1-9]|1[0-6])$"},
+      "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S"}
+    },
+    "sequence_loop_count": {"type": "integer", "minimum": 0, "maximum": 1000},
+    "machine_binding": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/machine_binding"}]},
+    "points": {"type": "array", "maxItems": 512, "items": {"$ref": "#/$defs/point"}},
+    "tools": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/tool"}},
+    "blocks": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/node"}},
+    "editor_layout": {"type": "object", "description": "Non-executing UI metadata.", "additionalProperties": true}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
+    "fingerprint": {"type": "string", "pattern": "^[0-9A-Fa-f]{8}$"},
+    "coordinate_mm": {"type": "number", "minimum": -1000000, "maximum": 1000000},
+    "timeout_ms": {"type": "integer", "minimum": 1, "maximum": 600000},
+    "speed_rpm": {"type": "integer", "minimum": 1, "maximum": 3000},
+    "acceleration": {"type": "integer", "minimum": 1, "maximum": 255},
+    "machine_binding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["machine_id", "calibration_fingerprint", "tool_fingerprint", "verified_at"],
+      "properties": {
+        "machine_id": {"$ref": "#/$defs/id"},
+        "calibration_fingerprint": {"$ref": "#/$defs/fingerprint"},
+        "tool_fingerprint": {"$ref": "#/$defs/fingerprint"},
+        "verified_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "pose_mm": {
+      "type": "object", "additionalProperties": false,
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": {"$ref": "#/$defs/coordinate_mm"},
+        "y": {"$ref": "#/$defs/coordinate_mm"},
+        "z": {"$ref": "#/$defs/coordinate_mm"}
+      }
+    },
+    "point": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "provenance"],
+      "anyOf": [{"required": ["pose_mm"]}, {"required": ["encoder_counts"]}],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80},
+        "pose_mm": {"$ref": "#/$defs/pose_mm"},
+        "encoder_counts": {"$ref": "#/$defs/encoder_counts"},
+        "provenance": {
+          "type": "object", "additionalProperties": false,
+          "required": ["source", "calibration_fingerprint"],
+          "properties": {
+            "source": {"enum": ["manual", "teach", "simulation"]},
+            "calibration_fingerprint": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/fingerprint"}]},
+            "actual_counts": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}},
+            "captured_at": {"type": "string", "format": "date-time"}
+          }
+        }
+      }
+    },
+    "encoder_counts": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}
+    },
+    "tool": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "type", "do_channel", "on_level", "vacuum_ok_di", "vacuum_ok_level", "fault_output_policy"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 80},
+        "type": {"const": "vacuum"},
+        "do_channel": {"type": "integer", "minimum": 1, "maximum": 16},
+        "on_level": {"type": "boolean"},
+        "vacuum_ok_di": {"oneOf": [{"type": "null"}, {"type": "integer", "minimum": 1, "maximum": 16}]},
+        "vacuum_ok_level": {"type": "boolean"},
+        "fault_output_policy": {"enum": ["hold_last", "set_off"]}
+      }
+    },
+    "node": {"oneOf": [
+      {"$ref": "#/$defs/move_point"}, {"$ref": "#/$defs/move_z"},
+      {"$ref": "#/$defs/move_xy_counts"}, {"$ref": "#/$defs/move_z_counts"}, {"$ref": "#/$defs/move_xyz_counts"},
+      {"$ref": "#/$defs/vacuum"}, {"$ref": "#/$defs/vacuum_cycle"}, {"$ref": "#/$defs/set_do"},
+      {"$ref": "#/$defs/set_do_group"},
+      {"$ref": "#/$defs/set_ao"}, {"$ref": "#/$defs/wait_time"},
+      {"$ref": "#/$defs/wait_di"}, {"$ref": "#/$defs/payload_tag"}, {"$ref": "#/$defs/repeat"}
+    ]},
+    "move_point": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "point_id", "axes", "speed_rpm", "acceleration", "elbow", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "move_point"},
+        "point_id": {"$ref": "#/$defs/id"}, "axes": {"enum": ["xy", "xyz"]},
+        "speed_rpm": {"$ref": "#/$defs/speed_rpm"},
+        "acceleration": {"$ref": "#/$defs/acceleration"},
+        "elbow": {"enum": ["auto", "down", "up"]},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "move_z": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "z_mm", "speed_rpm", "acceleration", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "move_z"},
+        "z_mm": {"$ref": "#/$defs/coordinate_mm"},
+        "speed_rpm": {"$ref": "#/$defs/speed_rpm"},
+        "acceleration": {"$ref": "#/$defs/acceleration"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "move_xy_counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "point_id", "speed_rpm", "acceleration", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "move_xy_counts"},
+        "point_id": {"$ref": "#/$defs/id"},
+        "speed_rpm": {"$ref": "#/$defs/speed_rpm"},
+        "acceleration": {"$ref": "#/$defs/acceleration"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "move_z_counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "point_id", "speed_rpm", "acceleration", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "move_z_counts"},
+        "point_id": {"$ref": "#/$defs/id"},
+        "speed_rpm": {"$ref": "#/$defs/speed_rpm"},
+        "acceleration": {"$ref": "#/$defs/acceleration"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"},
+        "payload_capture": {"$ref": "#/$defs/payload_capture"},
+        "payload_estimate": {"type": "boolean"}
+      }
+    },
+    "move_xyz_counts": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "point_id", "speed_rpm", "acceleration", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "move_xyz_counts"},
+        "point_id": {"$ref": "#/$defs/id"},
+        "speed_rpm": {"$ref": "#/$defs/speed_rpm"},
+        "acceleration": {"$ref": "#/$defs/acceleration"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "vacuum": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "tool_id", "enabled", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "vacuum"},
+        "tool_id": {"$ref": "#/$defs/id"}, "enabled": {"type": "boolean"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "vacuum_cycle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "action", "suction_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "vacuum_cycle"},
+        "action": {"enum": ["suction", "hold", "release"]},
+        "suction_ms": {"type": "integer", "minimum": 1, "maximum": 600000}
+      }
+    },
+    "set_do": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "channel", "value", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "set_do"},
+        "channel": {"type": "integer", "minimum": 1, "maximum": 16},
+        "value": {"type": "boolean"}, "timeout_ms": {"$ref": "#/$defs/timeout_ms"},
+        "marks_no_payload": {"type": "boolean"}
+      }
+    },
+    "set_do_group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "channels", "value", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "set_do_group"},
+        "channels": {
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": {"type": "integer", "minimum": 1, "maximum": 16}
+        },
+        "value": {"type": "boolean"}, "timeout_ms": {"$ref": "#/$defs/timeout_ms"},
+        "marks_no_payload": {"type": "boolean"}
+      }
+    },
+    "set_ao": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "channel", "value", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "set_ao"},
+        "channel": {"type": "integer", "minimum": 1, "maximum": 4},
+        "value": {"type": "integer", "minimum": 0, "maximum": 20000},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "wait_time": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "duration_ms"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "type": {"const": "wait_time"}, "duration_ms": {"type": "integer", "minimum": 1, "maximum": 600000}}
+    },
+    "wait_di": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "channel", "expected", "stable_ms", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "wait_di"},
+        "channel": {"type": "integer", "minimum": 1, "maximum": 16},
+        "expected": {"type": "boolean"}, "stable_ms": {"type": "integer", "minimum": 0, "maximum": 5000},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "payload_tag": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "phase", "mass_g", "mass_known", "timeout_ms"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "payload_tag"},
+        "phase": {"enum": ["picking", "lifting", "finished", "aborted", "clear"]},
+        "mass_g": {"type": "number", "minimum": 0, "maximum": 1000000},
+        "mass_known": {"type": "boolean"},
+        "timeout_ms": {"$ref": "#/$defs/timeout_ms"}
+      }
+    },
+    "payload_capture": {
+      "type": "object", "additionalProperties": false,
+      "required": ["mass_g", "mass_known"],
+      "properties": {
+        "mass_g": {"type": "number", "minimum": 0, "maximum": 1000000},
+        "mass_known": {"type": "boolean"}
+      }
+    },
+    "repeat": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "type", "count", "children"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"}, "type": {"const": "repeat"},
+        "count": {"type": "integer", "minimum": 1, "maximum": 100},
+        "children": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/node"}}
+      }
+    }
+  }
+}

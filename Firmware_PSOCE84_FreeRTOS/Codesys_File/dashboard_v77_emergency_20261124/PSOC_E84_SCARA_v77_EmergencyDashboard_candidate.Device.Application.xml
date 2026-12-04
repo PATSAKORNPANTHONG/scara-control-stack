@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Symbolconfiguration xmlns="http://www.3s-software.com/schemas/Symbolconfiguration.xsd">
+  <Header>
+    <Version>3.5.14.0</Version>
+    <SymbolConfigObject version="4.3.0.0" runtimeid="3.5.19.20" libversion="4.3.0.0" compiler="3.5.19.20" lmm="3.5.19.20" profile="CODESYS V3.5 SP19 Patch 2+" settings="SupportOPCUA, LayoutCalculator=CompatibilityClientSideLayoutCalculator" />
+    <ProjectInfo name="PSOC_E84_SCARA_v77_EmergencyDashboard_candidate" devicename="Device" appname="Application" />
+  </Header>
+  <TypeList>
+    <TypeSimple name="T_BOOL" size="1" swapsize="0" typeclass="Bool" iecname="BOOL" />
+    <TypeSimple name="T_DINT" size="4" swapsize="4" typeclass="DInt" iecname="DINT" />
+    <TypeSimple name="T_STRING_255_" size="256" swapsize="0" typeclass="String" iecname="STRING(255)" />
+    <TypeSimple name="T_STRING_48_" size="49" swapsize="0" typeclass="String" iecname="STRING(48)" />
+    <TypeSimple name="T_UDINT" size="4" swapsize="4" typeclass="UDInt" iecname="UDINT" />
+    <TypeSimple name="T_WORD" size="2" swapsize="2" typeclass="Word" iecname="WORD" />
+    <TypeArray name="T_ARRAY__0__159__OF_WORD" size="320" nativesize="320" typeclass="Array" iecname="ARRAY [0..159] OF WORD" basetype="T_WORD">
+      <ArrayDim minrange="0" maxrange="159" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__217__OF_WORD" size="436" nativesize="436" typeclass="Array" iecname="ARRAY [0..217] OF WORD" basetype="T_WORD">
+      <ArrayDim minrange="0" maxrange="217" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__2__OF_DINT" size="12" nativesize="12" typeclass="Array" iecname="ARRAY [0..2] OF DINT" basetype="T_DINT">
+      <ArrayDim minrange="0" maxrange="2" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__31__OF_WORD" size="64" nativesize="64" typeclass="Array" iecname="ARRAY [0..31] OF WORD" basetype="T_WORD">
+      <ArrayDim minrange="0" maxrange="31" />
+    </TypeArray>
+    <TypeArray name="T_ARRAY__0__3__OF_WORD" size="8" nativesize="8" typeclass="Array" iecname="ARRAY [0..3] OF WORD" basetype="T_WORD">
+      <ArrayDim minrange="0" maxrange="3" />
+    </TypeArray>
+  </TypeList>
+  <NodeList>
+    <Node name="Application">
+      <Node name="GVL_SCARA_EMERGENCY">
+        <Node name="EmergencyInputActive" type="T_BOOL" access="Read" />
+        <Node name="EmergencyLatched" type="T_BOOL" access="Read" />
+        <Node name="LatchSupported" type="T_BOOL" access="Read" />
+        <Node name="Safe" type="T_BOOL" access="Read" />
+        <Node name="StatusSampleSequence" type="T_UDINT" access="Read" />
+        <Node name="StatusValid" type="T_BOOL" access="Read" />
+      </Node>
+      <Node name="GVL_SCARA_OPCUA">
+        <Node name="InterfaceSignature" type="T_STRING_48_" access="Read" />
+        <Node name="MonitorFrame" type="T_ARRAY__0__217__OF_WORD" access="Read" />
+      </Node>
+      <Node name="GVL_SCARA_OPCUA_CONTROL">
+        <Node name="CommitId" type="T_UDINT" access="ReadWrite" />
+        <Node name="DashboardZeroCounts" type="T_ARRAY__0__2__OF_DINT" access="Read" />
+        <Node name="Frame" type="T_ARRAY__0__159__OF_WORD" access="Read" />
+        <Node name="Heartbeat" type="T_ARRAY__0__3__OF_WORD" access="ReadWrite" />
+        <Node name="InterfaceSignature" type="T_STRING_48_" access="Read" />
+        <Node name="PayloadFrame" type="T_ARRAY__0__31__OF_WORD" access="Read" />
+        <Node name="Request" type="T_ARRAY__0__31__OF_WORD" access="ReadWrite" />
+        <Node name="StopId" type="T_UDINT" access="ReadWrite" />
+      </Node>
+      <Node name="GVL_SCARA_STUDIO_PAYLOAD">
+        <Node name="StudioPayloadDecision" type="T_STRING_255_" access="Read" />
+        <Node name="StudioPayloadDecisionIn" type="T_STRING_255_" access="ReadWrite" />
+      </Node>
+    </Node>
+  </NodeList>
+</Symbolconfiguration>

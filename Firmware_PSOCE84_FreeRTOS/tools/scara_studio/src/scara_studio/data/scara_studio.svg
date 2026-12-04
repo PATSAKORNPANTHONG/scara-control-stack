@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>SCARA Studio</title>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#0b1730"/>
+
+  <!-- Two-link SCARA arm, outlined for clear separation at taskbar sizes. -->
+  <path d="M72 180 130 112 190 150" fill="none" stroke="#071020" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 180 130 112 190 150" fill="none" stroke="#39d9c6" stroke-width="21" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Vertical tool and simple two-finger end effector. -->
+  <path d="m190 150 13 35" fill="none" stroke="#071020" stroke-width="17" stroke-linecap="round"/>
+  <path d="m190 150 13 35" fill="none" stroke="#c7fff4" stroke-width="8" stroke-linecap="round"/>
+  <path d="m203 183-9 12m9-12 10 9" fill="none" stroke="#ffd166" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Large joint hubs remain distinct at 16 px. -->
+  <circle cx="72" cy="180" r="22" fill="#12304a" stroke="#e7fffb" stroke-width="5"/>
+  <circle cx="72" cy="180" r="8" fill="#39d9c6"/>
+  <circle cx="130" cy="112" r="17" fill="#12304a" stroke="#e7fffb" stroke-width="5"/>
+  <circle cx="130" cy="112" r="6" fill="#39d9c6"/>
+  <circle cx="190" cy="150" r="14" fill="#12304a" stroke="#e7fffb" stroke-width="4"/>
+  <circle cx="190" cy="150" r="5" fill="#ffd166"/>
+</svg>

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "document_id": "example_pick_place_v1",
+  "name": "Simulated Pick and Place",
+  "description": "Offline authoring fixture. Coordinates and DO1/DI1 are example values, not verified machine setup. Live upload requires reviewed machine/tool binding.",
+  "revision": 1,
+  "simulation_only": true,
+  "machine_binding": null,
+  "points": [
+    {"id": "point_above_pick", "name": "Above Pick", "pose_mm": {"x": -160.0, "y": 80.0, "z": 0.0}, "provenance": {"source": "simulation", "calibration_fingerprint": null}},
+    {"id": "point_above_place", "name": "Above Place", "pose_mm": {"x": -120.0, "y": 140.0, "z": 0.0}, "provenance": {"source": "simulation", "calibration_fingerprint": null}}
+  ],
+  "tools": [
+    {"id": "tool_simulated_vacuum", "name": "Simulated Vacuum", "type": "vacuum", "do_channel": 1, "on_level": true, "vacuum_ok_di": 1, "vacuum_ok_level": true, "fault_output_policy": "hold_last"}
+  ],
+  "blocks": [
+    {
+      "id": "repeat_pick_place",
+      "type": "repeat",
+      "count": 3,
+      "children": [
+        {"id": "move_above_pick", "type": "move_point", "point_id": "point_above_pick", "axes": "xyz", "speed_rpm": 60, "acceleration": 100, "elbow": "auto", "timeout_ms": 60000},
+        {"id": "lower_to_pick", "type": "move_z", "z_mm": -20.0, "speed_rpm": 60, "acceleration": 100, "timeout_ms": 60000},
+        {"id": "enable_vacuum", "type": "vacuum", "tool_id": "tool_simulated_vacuum", "enabled": true, "timeout_ms": 2000},
+        {"id": "wait_vacuum_ok", "type": "wait_di", "channel": 1, "expected": true, "stable_ms": 50, "timeout_ms": 2000},
+        {"id": "lift_after_pick", "type": "move_z", "z_mm": 0.0, "speed_rpm": 60, "acceleration": 100, "timeout_ms": 60000},
+        {"id": "move_above_place", "type": "move_point", "point_id": "point_above_place", "axes": "xy", "speed_rpm": 60, "acceleration": 100, "elbow": "auto", "timeout_ms": 60000},
+        {"id": "lower_to_place", "type": "move_z", "z_mm": -15.0, "speed_rpm": 60, "acceleration": 100, "timeout_ms": 60000},
+        {"id": "disable_vacuum", "type": "vacuum", "tool_id": "tool_simulated_vacuum", "enabled": false, "timeout_ms": 2000},
+        {"id": "settle_after_release", "type": "wait_time", "duration_ms": 200},
+        {"id": "lift_after_place", "type": "move_z", "z_mm": 0.0, "speed_rpm": 60, "acceleration": 100, "timeout_ms": 60000}
+      ]
+    }
+  ],
+  "editor_layout": {"preferred_view": "sequence", "zoom": 1.0}
+}

@@ -1,0 +1,2 @@
+# Build-time compiler used by the generated PySide6 6.11.2 deployment profile.
+Nuitka==4.1.1
